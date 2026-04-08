@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Mouvements de Stock — StockProdCI{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- EN-TÊTE -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+            <div class="flex items-center gap-3 mb-2">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                </span>
+                <span class="text-xs font-black text-emerald-600 uppercase tracking-[0.3em]">Live Tracking</span>
+            </div>
+            <h1 class="text-4xl font-black text-slate-900 italic uppercase tracking-tighter">Mouvements de Stock</h1>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="{% url 'transact' %}" class="flex items-center gap-2 px-5 py-3 bg-slate-900 hover:bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-md">
+                <ion-icon name="swap-horizontal-outline"></ion-icon> Nouveau mouvement
+            </a>
+        </div>
+    </div>
+
+    <!-- FILTRES TYPE -->
+    <div class="flex gap-3 mb-6">
+        <a href="{% url 'mouv' %}"
+           class="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all
+           {% if not type_filtre %}bg-slate-900 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:border-slate-400{% endif %}">
+            Tous
+        </a>
+        <a href="?type=entree"
+           class="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all
+           {% if type_filtre == 'entree' %}bg-emerald-500 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:border-emerald-300{% endif %}">
+            ↑ Entrées
+        </a>
+        <a href="?type=sortie"
+           class="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all
+           {% if type_filtre == 'sortie' %}bg-red-500 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:border-red-300{% endif %}">
+            ↓ Sorties
+        </a>
+    </div>
+
+    <!-- TABLEAU -->
+    <div class="bg-white rounded-[2rem] shadow-xl shadow-slate-200/40 border border-slate-100 overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-100">
+                <tr>
+                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Date</th>
+                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Produit</th>
+                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-center">Type</th>
+                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right">Quantité</th>
+                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Motif</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50">
+                {% for m in trans %}
+                <tr class="hover:bg-slate-50/80 transition-colors group {% if forloop.first %}bg-emerald-50/20{% endif %}">
+                    <td class="px-6 py-5">
+                        <p class="font-bold text-slate-800 text-sm">{{ m.date|date:"H:i" }}</p>
+                        <p class="text-xs text-slate-400 font-medium">{{ m.date|date:"d/m/Y" }}</p>
+                        {% if forloop.first and not type_filtre %}
+                        <span class="px-2 py-0.5 bg-emerald-500 text-white text-[8px] font-black rounded-full uppercase animate-pulse">Récent</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400">
+                                <ion-icon name="cube-outline"></ion-icon>
+                            </div>
+                            <div>
+                                <p class="font-black text-slate-800 text-sm">{{ m.produit.nom }}</p>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{{ m.produit.reference }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-5 text-center">
+                        {% if m.type == 'entree' %}
+                        <span class="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] font-black uppercase border border-emerald-100">↑ Entrée</span>
+                        {% else %}
+                        <span class="px-4 py-1.5 bg-red-50 text-red-600 rounded-xl text-[10px] font-black uppercase border border-red-100">↓ Sortie</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-5 text-right">
+                        <span class="text-2xl font-black {% if m.type == 'entree' %}text-emerald-500{% else %}text-red-500{% endif %}">
+                            {% if m.type == 'entree' %}+{% else %}−{% endif %}{{ m.quantite }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-5">
+                        <p class="text-slate-500 text-xs italic font-medium bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            {{ m.motif|default:"Mouvement standard" }}
+                        </p>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="py-24 text-center text-slate-300 font-bold uppercase tracking-widest text-sm">
+                        <ion-icon name="repeat-outline" class="text-5xl block mx-auto mb-3"></ion-icon>
+                        Aucun flux enregistré
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PAGINATION -->
+    {% if page_obj.has_other_pages %}
+    <div class="flex items-center justify-center gap-2 mt-8">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if type_filtre %}&type={{ type_filtre }}{% endif %}"
+           class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-600 hover:border-emerald-400 transition-all">
+            <ion-icon name="chevron-back"></ion-icon>
+        </a>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <span class="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center text-sm font-black">{{ num }}</span>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <a href="?page={{ num }}{% if type_filtre %}&type={{ type_filtre }}{% endif %}"
+           class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-sm font-bold text-slate-600 hover:border-emerald-400 transition-all">{{ num }}</a>
+        {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if type_filtre %}&type={{ type_filtre }}{% endif %}"
+           class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-600 hover:border-emerald-400 transition-all">
+            <ion-icon name="chevron-forward"></ion-icon>
+        </a>
+        {% endif %}
+    </div>
+    <p class="text-center text-xs text-slate-400 font-bold mt-3">
+        Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} · {{ page_obj.paginator.count }} mouvement{{ page_obj.paginator.count|pluralize }}
+    </p>
+    {% endif %}
+
+</div>
+{% endblock %}

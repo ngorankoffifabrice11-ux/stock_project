@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StockProdCI — Gestion de stock{% endblock %}</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        
+        .sidebar-link.active {
+            background-color: #f8fafc;
+            color: #10b981;
+            border-right: 4px solid #10b981;
+            border-radius: 0 12px 12px 0;
+        }
+
+        /* Animation Sidebar Mobile */
+        #sidebar { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        @media (max-width: 1024px) {
+            #sidebar.closed { transform: translateX(-100%); }
+        }
+
+        /* CONFIGURATION IMPRESSION */
+        @media print {
+            nav, footer, aside, #mobile-toggle, .no-print, button, ion-icon { display: none !important; }
+            body { background: white !important; color: #0f172a !important; margin: 0 !important; }
+            * { print-color-adjust: exact !important; -webkit-print-color-adjust: exact !important; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+<div class="flex min-h-screen relative">
+
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 w-72 bg-white border-r border-slate-200 h-screen flex flex-col shadow-sm closed lg:translate-x-0">
+        
+        <div class="p-8 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-200">
+                    <ion-icon name="layers" class="text-white text-2xl"></ion-icon>
+                </div>
+                <h2 class="text-xl font-extrabold tracking-tight text-slate-800">Stock<span class="text-emerald-500">ProdCI</span></h2>
+            </div>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 text-2xl">
+                <ion-icon name="close-outline"></ion-icon>
+            </button>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-1 overflow-y-auto pb-6">
+            <p class="px-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Menu Principal</p>
+            
+            <a href="{% url 'index.html' %}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-all group">
+                <ion-icon name="grid-outline" class="text-xl group-hover:scale-110 transition-transform"></ion-icon>
+                <span class="font-bold text-sm">Tableau de bord</span>
+            </a>
+
+            <a href="{% url 'produit' %}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-all group">
+                <ion-icon name="cube-outline" class="text-xl group-hover:scale-110 transition-transform"></ion-icon>
+                <span class="font-bold text-sm">Inventaire</span>
+            </a>
+
+            <a href="{% url 'mouv' %}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-all group">
+                <ion-icon name="swap-horizontal-outline" class="text-xl group-hover:scale-110 transition-transform"></ion-icon>
+                <span class="font-bold text-sm">Mouvements</span>
+            </a>
+
+            <a href="{% url 'voir_panier' %}" class="sidebar-link flex items-center justify-between px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-all group">
+                <div class="flex items-center gap-3">
+                    <ion-icon name="cart-outline" class="text-xl group-hover:scale-110 transition-transform"></ion-icon>
+                    <span class="font-bold text-sm">Panier</span>
+                </div>
+                {% if request.session.panier %}
+                <span class="bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm animate-pulse">
+                    {{ request.session.panier|length }}
+                </span>
+                {% endif %}
+            </a>
+
+            <a href="{% url 'liste_commandes' %}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-all group">
+                <ion-icon name="receipt-outline" class="text-xl group-hover:scale-110 transition-transform"></ion-icon>
+                <span class="font-bold text-sm">Commandes</span>
+            </a>
+
+            <a href="{% url 'statistiques' %}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-all group">
+                <ion-icon name="stats-chart-outline" class="text-xl group-hover:scale-110 transition-transform"></ion-icon>
+                <span class="font-bold text-sm">Statistiques</span>
+            </a>
+
+            <div class="pt-6 pb-2">
+                <p class="px-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Référentiels</p>
+            </div>
+            
+            <a href="{% url 'liste_fournisseurs' %}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-all group">
+                <ion-icon name="business-outline" class="text-xl group-hover:scale-110 transition-transform"></ion-icon>
+                <span class="font-bold text-sm">Fournisseurs</span>
+            </a>
+            
+            <a href="{% url 'liste_categories' %}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-slate-600 rounded-xl hover:bg-slate-50 transition-all group">
+                <ion-icon name="apps-outline" class="text-xl group-hover:scale-110 transition-transform"></ion-icon>
+                <span class="font-bold text-sm">Catégories</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100 mt-auto">
+            <div class="bg-slate-50 rounded-2xl p-4 flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-black text-xs">
+                    {{ request.user.username|first|upper }}
+                </div>
+                <div class="flex-1 truncate text-[10px]">
+                    <p class="font-black text-slate-800 truncate">{{ request.user.username }}</p>
+                    <p class="text-slate-400 font-bold uppercase tracking-tighter">Connecté</p>
+                </div>
+                <a href="{% url 'logout' %}" class="text-red-400 hover:text-red-600 transition-colors">
+                    <ion-icon name="log-out-outline" class="text-lg"></ion-icon>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
+        
+        <header class="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-100 px-4 lg:px-8 py-3 flex items-center justify-between gap-4">
+            <button id="mobile-toggle" onclick="toggleSidebar()" class="lg:hidden w-10 h-10 flex items-center justify-center bg-slate-100 rounded-xl text-slate-600 text-2xl">
+                <ion-icon name="menu-outline"></ion-icon>
+            </button>
+
+            <form action="{% url 'recherche' %}" method="GET" class="flex-1 max-w-md hidden sm:block">
+                <div class="relative">
+                    <ion-icon name="search-outline" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></ion-icon>
+                    <input type="text" name="q" placeholder="Rechercher..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 font-medium">
+                </div>
+            </form>
+
+            <div class="flex items-center gap-2">
+                <a href="{% url 'form' %}" class="flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm">
+                    <ion-icon name="add" class="text-base"></ion-icon>
+                    <span class="hidden md:inline">Nouveau</span>
+                </a>
+                
+                <a href="{% url 'export_stock_pdf' %}" class="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm">
+                    <ion-icon name="download-outline" class="text-base"></ion-icon>
+                    <span class="hidden md:inline">PDF</span>
+                </a>
+            </div>
+        </header>
+
+        <div class="flex-grow px-4 lg:px-8 py-6">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flex items-center gap-3 p-4 mb-4 rounded-2xl shadow-lg border bg-white animate-in fade-in slide-in-from-top-4 {% if message.tags == 'success' %} border-l-4 border-l-emerald-500 {% else %} border-l-4 border-l-red-500 {% endif %}">
+                        <div class="text-sm font-bold text-slate-700 flex-1">{{ message }}</div>
+                        <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                            <ion-icon name="close-outline" class="text-xl"></ion-icon>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+
+        <footer class="bg-slate-900 text-slate-300 mt-auto rounded-t-[2.5rem] lg:rounded-t-[3.5rem] overflow-hidden no-print">
+            <div class="max-w-7xl mx-auto px-8 pt-12 pb-8 text-center">
+                <div class="flex items-center justify-center gap-2 mb-4">
+                    <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white text-xl shadow-lg shadow-emerald-500/20">
+                        <ion-icon name="cube"></ion-icon>
+                    </div>
+                    <span class="text-xl font-black text-white tracking-tighter uppercase">StockApp</span>
+                </div>
+                <p class="text-[10px] text-slate-500 uppercase font-bold tracking-widest">
+                    &copy; 2026 StockProdCI — {% now "Y" %}
+                </p>
+            </div>
+        </footer>
+    </main>
+</div>
+
+<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        sidebar.classList.toggle('closed');
+        overlay.classList.toggle('hidden');
+    }
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Fournisseurs — StockProdCI{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8 px-4">
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <h1 class="text-4xl font-black text-slate-900 italic uppercase tracking-tighter">Fournisseurs</h1>
+            <p class="text-slate-400 text-sm font-medium mt-1">{{ fournisseurs|length }} fournisseur{{ fournisseurs|length|pluralize }}</p>
+        </div>
+        <a href="{% url 'creer_fournisseur' %}" class="flex items-center gap-2 px-5 py-3 bg-slate-900 hover:bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-md">
+            <ion-icon name="add-circle-outline"></ion-icon> Nouveau fournisseur
+        </a>
+    </div>
+
+    <!-- Recherche -->
+    <form method="GET" class="bg-white rounded-2xl border border-slate-100 p-4 mb-6 flex gap-3 shadow-sm">
+        <div class="relative flex-1">
+            <ion-icon name="search-outline" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></ion-icon>
+            <input type="text" name="q" value="{{ q }}" placeholder="Nom, email..."
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-emerald-400 transition-all">
+        </div>
+        <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest transition-all">Filtrer</button>
+    </form>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for f in fournisseurs %}
+        <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-lg hover:border-emerald-200 transition-all flex flex-col gap-4">
+            <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-slate-900 rounded-xl flex items-center justify-center text-emerald-400 font-black text-lg flex-shrink-0">
+                        {{ f.nom|first|upper }}
+                    </div>
+                    <div>
+                        <h3 class="font-black text-slate-800">{{ f.nom }}</h3>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{{ f.produits.count }} produit{{ f.produits.count|pluralize }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-1 text-sm text-slate-500">
+                {% if f.telephone %}<p class="flex items-center gap-2 font-medium"><ion-icon name="call-outline" class="text-slate-400"></ion-icon>{{ f.telephone }}</p>{% endif %}
+                {% if f.email %}<p class="flex items-center gap-2 font-medium"><ion-icon name="mail-outline" class="text-slate-400"></ion-icon>{{ f.email }}</p>{% endif %}
+                {% if f.adresse %}<p class="flex items-center gap-2 font-medium italic text-slate-400"><ion-icon name="location-outline"></ion-icon>{{ f.adresse|truncatechars:50 }}</p>{% endif %}
+            </div>
+            <div class="flex gap-2 pt-2 border-t border-slate-50">
+                <a href="{% url 'modifier_fournisseur' f.id %}" class="flex-1 flex items-center justify-center gap-1 py-2 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 rounded-xl font-bold text-xs transition-all border border-slate-100">
+                    <ion-icon name="create-outline"></ion-icon> Modifier
+                </a>
+                <form method="POST" action="{% url 'supprimer_fournisseur' f.id %}" onsubmit="return confirm('Supprimer « {{ f.nom }} » ?')">
+                    {% csrf_token %}
+                    <button type="submit" class="py-2 px-4 bg-red-50 hover:bg-red-500 text-red-400 hover:text-white rounded-xl font-bold text-xs transition-all border border-red-100">
+                        <ion-icon name="trash-outline"></ion-icon>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-2 text-center py-20 bg-white rounded-3xl border-2 border-dashed border-slate-200">
+            <ion-icon name="business-outline" class="text-5xl text-slate-200 mb-4"></ion-icon>
+            <p class="text-slate-400 font-black uppercase tracking-widest text-sm mb-4">Aucun fournisseur enregistré</p>
+            <a href="{% url 'creer_fournisseur' %}" class="inline-flex items-center gap-2 px-5 py-3 bg-slate-900 hover:bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest transition-all">
+                <ion-icon name="add-circle-outline"></ion-icon> Ajouter
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

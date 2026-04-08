@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer — StockProdCI{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto py-20 px-4 text-center">
+    <div class="bg-white rounded-[3rem] p-12 shadow-2xl shadow-slate-200/50 border border-slate-100">
+        <div class="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center text-4xl text-red-500 mx-auto mb-6">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+        </div>
+        <h2 class="text-2xl font-black text-slate-900 mb-3 uppercase tracking-tight">Confirmation requise</h2>
+        <p class="text-slate-500 font-medium mb-8 leading-relaxed">
+            Cette action est <span class="text-red-500 font-black">irréversible</span>.<br>
+            L'article sera définitivement supprimé du système.
+        </p>
+        <div class="flex flex-col gap-3">
+            <form method="POST">
+                {% csrf_token %}
+                <button type="submit" class="w-full py-4 bg-red-500 hover:bg-red-600 text-white rounded-2xl font-black uppercase tracking-widest text-sm transition-all shadow-lg shadow-red-100 active:scale-95">
+                    Supprimer définitivement
+                </button>
+            </form>
+            <a href="{% url 'produit' %}" class="w-full py-4 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-2xl font-black uppercase tracking-widest text-sm transition-all">
+                Annuler
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

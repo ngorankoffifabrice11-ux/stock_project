@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block title %}Statistiques — StockProdCI{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Styles fixes pour remplacer les classes Tailwind arbitraires non générées par CDN */
+.stat-card        { border-radius: 1.5rem; padding: 1.5rem; }
+.stat-card-dark   { background: #0f172a; box-shadow: 0 20px 25px -5px rgba(15,23,42,.25); }
+.stat-card-white  { background: #fff; border: 1px solid #f1f5f9; box-shadow: 0 4px 6px -1px rgba(0,0,0,.05); }
+.stat-card-green  { background: #10b981; box-shadow: 0 20px 25px -5px rgba(16,185,129,.3); }
+.chart-card       { background: #fff; border: 1px solid #f1f5f9; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,.05); }
+.rank-badge       { width: 28px; height: 28px; border-radius: 10px; background: #0f172a; color: #34d399; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.progress-track   { height: 6px; background: #f1f5f9; border-radius: 9999px; overflow: hidden; margin-top: 4px; }
+/* La barre est animée en JS — pas de style="width" inline */
+.progress-fill    { height: 100%; border-radius: 9999px; width: 0%; transition: width .7s cubic-bezier(.4,0,.2,1); }
+.progress-emerald { background: #10b981; }
+.progress-indigo  { background: #818cf8; }
+.cat-icon         { width: 32px; height: 32px; border-radius: 10px; background: #eef2ff; color: #6366f1; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.legend-dot       { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-8 px-4">
+
+    <!-- EN-TÊTE -->
+    <div class="mb-8">
+        <h1 class="text-4xl font-black text-slate-900 italic uppercase tracking-tighter">Statistiques</h1>
+        <p class="text-slate-400 text-sm font-medium mt-1 uppercase tracking-widest">Analyse des performances — données en temps réel</p>
+    </div>
+
+    <!-- KPI -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+
+        <div class="stat-card stat-card-dark">
+            <p class="text-slate-500 text-[10px] font-black uppercase tracking-widest mb-2">CA Total réalisé</p>
+            <p class="text-2xl font-black text-emerald-400">{{ total_ca|floatformat:0 }} XOF</p>
+        </div>
+
+        <div class="stat-card stat-card-white">
+            <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-2">Commandes totales</p>
+            <p class="text-2xl font-black text-slate-900">{{ total_commandes }}</p>
+        </div>
+
+        <div class="stat-card stat-card-white">
+            <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-2">Panier moyen</p>
+            <p class="text-2xl font-black text-slate-900">{{ panier_moyen|floatformat:0 }} XOF</p>
+        </div>
+
+        <div class="stat-card stat-card-green">
+            <p class="text-emerald-100 text-[10px] font-black uppercase tracking-widest mb-2">Livraisons réussies</p>
+            <p class="text-2xl font-black text-white">{{ taux_livraison }}</p>
+        </div>
+
+    </div>
+
+    <!-- GRAPHIQUES -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+        <!-- CA PAR MOIS -->
+        <div class="chart-card">
+            <h3 class="font-black text-slate-800 mb-1">Chiffre d'Affaires Mensuel</h3>
+            <p class="text-slate-400 font-bold uppercase tracking-widest mb-6" style="font-size:10px">6 derniers mois — Commandes livrées/payées</p>
+            <div style="position:relative;height:240px">
+                <canvas id="caChart"></canvas>
+            </div>
+        </div>
+
+        <!-- DONUT STATUTS -->
+        <div class="chart-card">
+            <h3 class="font-black text-slate-800 mb-1">Statuts des commandes</h3>
+            <p class="text-slate-400 font-bold uppercase tracking-widest mb-4" style="font-size:10px">Répartition globale</p>
+            <div style="position:relative;height:180px">
+                <canvas id="statutChart"></canvas>
+            </div>
+            <div class="flex flex-wrap justify-center gap-4 mt-4">
+                <span class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                    <span class="legend-dot" style="background:#f59e0b"></span> En attente : {{ nb_attente }}
+                </span>
+                <span class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                    <span class="legend-dot" style="background:#10b981"></span> Livré : {{ taux_livraison }}
+                </span>
+                <span class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                    <span class="legend-dot" style="background:#ef4444"></span> Annulé : {{ taux_annulation }}
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TOP PRODUITS + CATÉGORIES -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- TOP 5 PRODUITS -->
+        <div class="chart-card">
+            <h3 class="font-black text-slate-800 mb-1">Top 5 Produits</h3>
+            <p class="text-slate-400 font-bold uppercase tracking-widest mb-6" style="font-size:10px">Par quantité vendue</p>
+
+            {% if top_produits %}
+            <div class="space-y-5">
+                {% for p in top_produits %}
+                <div class="flex items-center gap-4">
+                    <div class="rank-badge">{{ forloop.counter }}</div>
+                    <div style="flex:1;min-width:0">
+                        <div class="flex justify-between items-center">
+                            <p class="text-sm font-black text-slate-700 truncate">{{ p.produit__nom }}</p>
+                            <span class="text-sm font-black text-emerald-600 ml-2" style="flex-shrink:0">{{ p.total_vendu }} u.</span>
+                        </div>
+                        <div class="progress-track">
+                            {# data-pct lu par JS pour animer la barre — pas de style inline dynamique #}
+                            <div class="progress-fill progress-emerald" data-pct="{{ p.pourcentage_vendu|floatformat:1 }}"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center py-12 text-slate-300">
+                <ion-icon name="bar-chart-outline" style="font-size:3rem;margin-bottom:.75rem"></ion-icon>
+                <p class="text-sm font-bold text-slate-400">Aucune vente enregistrée</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- VALEUR PAR CATÉGORIE -->
+        <div class="chart-card">
+            <h3 class="font-black text-slate-800 mb-1">Valeur par Catégorie</h3>
+            <p class="text-slate-400 font-bold uppercase tracking-widest mb-6" style="font-size:10px">Valeur de vente potentielle du stock</p>
+
+            {% if cat_data %}
+            <div class="space-y-4">
+                {% for cat in cat_data %}
+                <div class="flex items-center gap-4">
+                    <div class="cat-icon">
+                        <ion-icon name="apps-outline"></ion-icon>
+                    </div>
+                    <div style="flex:1;min-width:0">
+                        <div class="flex justify-between items-center mb-1">
+                            <p class="text-sm font-black text-slate-700 truncate">{{ cat.categorie__nom|default:"Sans catégorie" }}</p>
+                            <span class="text-xs font-bold text-slate-400 ml-2" style="flex-shrink:0">{{ cat.nb }} art.</span>
+                        </div>
+                        <div class="progress-track">
+                            {# data-pct calculé dans la vue Python — propre, sans widthratio ni style inline dynamique #}
+                            <div class="progress-fill progress-indigo" data-pct="{{ cat.pourcentage_val|floatformat:1 }}"></div>
+                        </div>
+                        <p class="text-slate-400 font-bold mt-1" style="font-size:10px">{{ cat.val|default:0|floatformat:0 }} XOF</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center py-12 text-slate-300">
+                <ion-icon name="apps-outline" style="font-size:3rem;margin-bottom:.75rem"></ion-icon>
+                <p class="text-sm font-bold text-slate-400">Aucune catégorie</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<!-- Chart.js chargé en synchrone AVANT le script qui l'utilise -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    // 1. Récupération sécurisée des données
+    const getJson = (id) => JSON.parse(document.getElementById(id).textContent);
+    
+    const moisLabels = getJson('data-mois-labels');
+    const caData = getJson('data-ca-vals');
+    const stats = getJson('data-statuts');
+
+    // 2. Animation des barres de progression
+    function animateBars() {
+        document.querySelectorAll('.progress-fill[data-pct]').forEach(function (bar) {
+            const pct = parseFloat(bar.getAttribute('data-pct')) || 0;
+            // On utilise un timeout pour s'assurer que le DOM est prêt pour la transition
+            setTimeout(() => {
+                bar.style.width = pct + '%';
+            }, 100);
+        });
+    }
+
+    // 3. Graphique CA Mensuel
+    const ctxCa = document.getElementById('caChart');
+    if (ctxCa && typeof Chart !== 'undefined') {
+        new Chart(ctxCa, {
+            type: 'line',
+            data: {
+                labels: moisLabels,
+                datasets: [{
+                    label: 'CA (XOF)',
+                    data: caData,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16,185,129,0.08)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { weight: 'bold' } } },
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8' } }
+                }
+            }
+        });
+    }
+
+    // 4. Graphique Donut Statuts
+    const ctxStatut = document.getElementById('statutChart');
+    if (ctxStatut && typeof Chart !== 'undefined') {
+        new Chart(ctxStatut, {
+            type: 'doughnut',
+            data: {
+                labels: ['En attente', 'Livré', 'Annulé'],
+                datasets: [{
+                    data: [stats.attente, stats.livre, stats.annule],
+                    backgroundColor: ['#f59e0b', '#10b981', '#ef4444'],
+                    borderWidth: 0,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    // 5. Initialisation
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', animateBars);
+    } else {
+        animateBars();
+    }
+})();
+</script>
+{% endblock %}

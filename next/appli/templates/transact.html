@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}Nouveau Mouvement — StockProdCI{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto py-10 px-4">
+
+    <!-- RETOUR -->
+    <a href="{% url 'mouv' %}" class="inline-flex items-center gap-2 text-slate-400 hover:text-slate-800 font-black text-[10px] uppercase tracking-widest mb-8 transition-all group">
+        <ion-icon name="arrow-back-outline" class="group-hover:-translate-x-1 transition-transform"></ion-icon> Retour aux mouvements
+    </a>
+
+    <div class="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+
+        <!-- HEADER -->
+        <div class="bg-slate-900 p-8 text-white relative overflow-hidden">
+            <div class="relative z-10">
+                <h2 class="text-2xl font-black italic tracking-tight flex items-center gap-3">
+                    <ion-icon name="swap-vertical-outline" class="text-emerald-400 text-3xl"></ion-icon>
+                    Nouveau Mouvement de Stock
+                </h2>
+                <p class="text-slate-400 text-xs mt-1 uppercase tracking-widest font-bold">Entrée ou sortie manuelle</p>
+            </div>
+            <div class="absolute -top-8 -right-8 w-40 h-40 bg-emerald-500/5 rounded-full blur-3xl"></div>
+        </div>
+
+        <form action="" method="POST" class="p-8 space-y-6">
+            {% csrf_token %}
+
+            <!-- SÉLECTION PRODUIT -->
+            <div>
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Produit concerné</label>
+                <select name="produit" id="produit_select" required onchange="updateStock(this)"
+                    class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none font-semibold text-slate-700 appearance-none transition-all">
+                    <option value="">— Choisir un produit —</option>
+                    {% for p in produits %}
+                    <option value="{{ p.id }}"
+                        data-stock="{{ p.quantite_stock }}"
+                        data-seuil="{{ p.seuil_alerte }}"
+                        data-nom="{{ p.nom }}">
+                        {{ p.nom }} — Stock : {{ p.quantite_stock }} u.
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- PRÉVISUALISATION STOCK -->
+            <div id="stock_preview" class="hidden bg-slate-50 rounded-2xl p-5 border border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">État du stock</p>
+                    <span id="stock_badge" class="px-3 py-1 rounded-xl text-[10px] font-black uppercase"></span>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="text-center">
+                        <p class="text-3xl font-black text-slate-900" id="stock_actuel">—</p>
+                        <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Stock actuel</p>
+                    </div>
+                    <ion-icon name="arrow-forward-outline" class="text-slate-300 text-2xl"></ion-icon>
+                    <div class="text-center">
+                        <p class="text-3xl font-black text-emerald-500" id="stock_apres">—</p>
+                        <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Après opération</p>
+                    </div>
+                    <div class="flex-1">
+                        <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="stock_bar" class="h-full rounded-full transition-all duration-500 bg-emerald-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[9px] font-bold text-slate-400 mt-1">Seuil alerte : <span id="seuil_val">—</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TYPE + QUANTITÉ -->
+            <div class="grid grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Type d'opération</label>
+                    <select name="type" id="type_select" required onchange="updatePreview()"
+                        class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none font-bold text-slate-700 appearance-none transition-all">
+                        <option value="entree">↑ Entrée — Réception</option>
+                        <option value="sortie">↓ Sortie — Vente / Casse</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Quantité</label>
+                    <input type="number" name="quantite" id="quantite_input" min="1" value="1" required
+                        oninput="updatePreview()"
+                        class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none font-black text-2xl text-center text-slate-900 transition-all">
+                </div>
+            </div>
+
+            <!-- MOTIF -->
+            <div>
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Motif / Commentaire</label>
+                <textarea name="motif" rows="3" placeholder="Ex : Livraison fournisseur n°123, Casse, Inventaire..."
+                    class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none resize-none italic text-slate-600 font-medium transition-all"></textarea>
+            </div>
+
+            <!-- ALERTE STOCK INSUFFISANT -->
+            <div id="alerte_stock" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 flex items-center gap-3">
+                <ion-icon name="warning-outline" class="text-red-500 text-2xl flex-shrink-0"></ion-icon>
+                <p class="text-red-600 font-bold text-sm">Stock insuffisant pour cette sortie !</p>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="flex items-center gap-4 pt-4 border-t border-slate-100">
+                <button type="submit" id="submit_btn"
+                    class="flex-1 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/20 active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-sm">
+                    <ion-icon name="checkmark-done-outline" class="text-xl"></ion-icon>
+                    Valider l'opération
+                </button>
+                <a href="{% url 'mouv' %}" class="px-6 py-4 bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold rounded-2xl text-sm transition-all">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let stockActuel = 0;
+let seuilAlerte = 5;
+
+function updateStock(select) {
+    const opt = select.options[select.selectedIndex];
+    if (!opt.value) {
+        document.getElementById('stock_preview').classList.add('hidden');
+        return;
+    }
+    stockActuel = parseInt(opt.dataset.stock || 0);
+    seuilAlerte = parseInt(opt.dataset.seuil || 5);
+    document.getElementById('stock_preview').classList.remove('hidden');
+    updatePreview();
+}
+
+function updatePreview() {
+    const type = document.getElementById('type_select').value;
+    const qte = parseInt(document.getElementById('quantite_input').value) || 0;
+    const apres = type === 'entree' ? stockActuel + qte : stockActuel - qte;
+
+    document.getElementById('stock_actuel').textContent = stockActuel;
+    document.getElementById('seuil_val').textContent = seuilAlerte;
+
+    const apresEl = document.getElementById('stock_apres');
+    apresEl.textContent = apres < 0 ? '⚠ ' + apres : apres;
+    apresEl.className = 'text-3xl font-black ' + (apres < 0 ? 'text-red-500' : apres <= seuilAlerte ? 'text-amber-500' : 'text-emerald-500');
+
+    // Barre de stock (max visuel = stockActuel + 50)
+    const max = Math.max(stockActuel + qte, stockActuel, 1);
+    const pct = Math.max(0, Math.min(100, (apres / max) * 100));
+    const bar = document.getElementById('stock_bar');
+    bar.style.width = pct + '%';
+    bar.className = 'h-full rounded-full transition-all duration-500 ' +
+        (apres < 0 ? 'bg-red-500' : apres <= seuilAlerte ? 'bg-amber-400' : 'bg-emerald-500');
+
+    // Badge statut
+    const badge = document.getElementById('stock_badge');
+    if (apres < 0) {
+        badge.textContent = 'Impossible'; badge.className = 'px-3 py-1 rounded-xl text-[10px] font-black uppercase bg-red-100 text-red-600';
+    } else if (apres <= seuilAlerte) {
+        badge.textContent = '⚠ Alerte seuil'; badge.className = 'px-3 py-1 rounded-xl text-[10px] font-black uppercase bg-amber-100 text-amber-600';
+    } else {
+        badge.textContent = '✓ OK'; badge.className = 'px-3 py-1 rounded-xl text-[10px] font-black uppercase bg-emerald-100 text-emerald-600';
+    }
+
+    // Alerte + bouton submit
+    const insuffisant = type === 'sortie' && apres < 0;
+    document.getElementById('alerte_stock').classList.toggle('hidden', !insuffisant);
+    document.getElementById('submit_btn').disabled = insuffisant;
+    document.getElementById('submit_btn').classList.toggle('opacity-40', insuffisant);
+    document.getElementById('submit_btn').classList.toggle('cursor-not-allowed', insuffisant);
+}
+</script>
+{% endblock %}

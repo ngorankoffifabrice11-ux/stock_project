@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% block title %}Modifier {{ article.nom }} — StockProdCI{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8 px-4">
+
+    <!-- RETOUR -->
+    <div class="flex items-center justify-between mb-6">
+        <a href="{% url 'produit' %}" class="flex items-center gap-2 text-slate-400 hover:text-slate-800 font-black text-[10px] uppercase tracking-widest transition-all group">
+            <ion-icon name="arrow-back-circle-outline" class="text-xl group-hover:-translate-x-1 transition-transform"></ion-icon>
+            Retour à l'inventaire
+        </a>
+        <span class="text-xs font-black text-slate-300 uppercase tracking-widest">ID : #{{ article.id }}</span>
+    </div>
+
+    <div class="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+
+        <!-- HEADER -->
+        <div class="bg-slate-900 p-10 text-white flex justify-between items-center relative overflow-hidden">
+            <div class="relative z-10">
+                <span class="px-3 py-1 bg-amber-500/20 text-amber-400 rounded-lg text-[10px] font-black uppercase tracking-widest">Mode Édition</span>
+                <h2 class="text-3xl font-black mt-2 italic uppercase tracking-tighter">{{ article.nom }}</h2>
+                <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mt-1">Réf : {{ article.reference }}</p>
+            </div>
+            <!-- Prévisualisation image header -->
+            <div class="hidden md:block relative z-10">
+                <div id="img_preview_header" class="w-20 h-20 rounded-2xl overflow-hidden border-2 border-slate-700 bg-slate-800 flex items-center justify-center">
+                    {% if article.image_url %}
+                    <img src="{{ article.image_url }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                    {% else %}
+                    <ion-icon name="image-outline" class="text-slate-600 text-3xl"></ion-icon>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-amber-500/5 rounded-full blur-3xl"></div>
+        </div>
+
+        <!-- FORMULAIRE -->
+        <form action="" method="POST" class="p-10 space-y-8">
+            {% csrf_token %}
+
+            <!-- SECTION 1 : IDENTIFICATION -->
+            <div>
+                <h3 class="text-[10px] font-black text-emerald-500 uppercase tracking-[0.3em] flex items-center gap-2 mb-5">
+                    <span class="w-8 h-[2px] bg-emerald-500"></span> Identification
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Désignation du produit</label>
+                        <input type="text" name="nom" value="{{ article.nom }}" required
+                            class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Référence technique</label>
+                        <input type="text" name="reference" value="{{ article.reference }}" required
+                            class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none transition-all font-mono text-emerald-600 font-bold">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2 : PRIX & STOCK -->
+            <div>
+                <h3 class="text-[10px] font-black text-emerald-500 uppercase tracking-[0.3em] flex items-center gap-2 mb-5">
+                    <span class="w-8 h-[2px] bg-emerald-500"></span> Prix & Stock
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Prix Achat (XOF)</label>
+                        <input type="number" step="0.01" name="prix_achat" value="{{ article.prix_achat }}" required
+                            class="w-full px-4 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-slate-900 outline-none transition-all font-bold text-slate-700 text-center">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-emerald-500 uppercase tracking-widest mb-2">Prix Vente (XOF)</label>
+                        <input type="number" step="0.01" name="prix_vente" value="{{ article.prix_vente }}" required
+                            class="w-full px-4 py-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 focus:border-emerald-500 outline-none transition-all font-black text-emerald-700 text-center">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Quantité stock</label>
+                        <input type="number" name="quantite_stock" value="{{ article.quantite_stock }}" min="0" required
+                            class="w-full px-4 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-slate-900 outline-none transition-all font-black text-slate-900 text-center">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-amber-500 uppercase tracking-widest mb-2">Seuil d'alerte</label>
+                        <input type="number" name="seuil_alerte" value="{{ article.seuil_alerte }}" min="0"
+                            class="w-full px-4 py-4 rounded-2xl bg-amber-50 border border-amber-100 focus:border-amber-400 outline-none transition-all font-black text-amber-700 text-center">
+                    </div>
+                </div>
+                <!-- Indicateur marge -->
+                <div class="mt-4 bg-slate-50 rounded-2xl p-4 flex items-center gap-6 border border-slate-100">
+                    <div class="text-center">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Marge brute</p>
+                        <p class="text-lg font-black text-emerald-600" id="marge_val">
+                            {{ article.prix_vente|add:0 }} - {{ article.prix_achat|add:0 }} XOF
+                        </p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Valeur stock</p>
+                        <p class="text-lg font-black text-slate-800">{{ article.quantite_stock }} u.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3 : CATÉGORIE & FOURNISSEUR -->
+            <div>
+                <h3 class="text-[10px] font-black text-emerald-500 uppercase tracking-[0.3em] flex items-center gap-2 mb-5">
+                    <span class="w-8 h-[2px] bg-emerald-500"></span> Classification
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Catégorie</label>
+                        <select name="categorie"
+                            class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none transition-all font-medium text-slate-600 appearance-none">
+                            <option value="">— Aucune catégorie —</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if article.categorie and article.categorie.id == cat.id %}selected{% endif %}>{{ cat.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Fournisseur</label>
+                        <select name="fournisseur"
+                            class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none transition-all font-medium text-slate-600 appearance-none">
+                            <option value="">— Aucun fournisseur —</option>
+                            {% for f in fournisseurs %}
+                            <option value="{{ f.id }}" {% if article.fournisseur and article.fournisseur.id == f.id %}selected{% endif %}>{{ f.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4 : IMAGE & DESCRIPTION -->
+            <div>
+                <h3 class="text-[10px] font-black text-emerald-500 uppercase tracking-[0.3em] flex items-center gap-2 mb-5">
+                    <span class="w-8 h-[2px] bg-emerald-500"></span> Média & Description
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">URL de l'image</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-slate-400">
+                                <ion-icon name="image-outline"></ion-icon>
+                            </div>
+                            <input type="url" name="image_url" id="image_url_input"
+                                value="{{ article.image_url|default:'' }}"
+                                placeholder="https://..."
+                                oninput="previewImage(this.value)"
+                                class="w-full pl-11 pr-4 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none transition-all font-medium text-slate-600 text-sm">
+                        </div>
+                        <!-- Mini prévisualisation -->
+                        <div class="mt-3 h-24 bg-slate-50 rounded-2xl border border-slate-100 overflow-hidden flex items-center justify-center">
+                            <img id="img_preview" src="{{ article.image_url|default:'' }}" alt="Aperçu"
+                                class="max-h-full max-w-full object-contain {% if not article.image_url %}hidden{% endif %}"
+                                onerror="this.classList.add('hidden'); document.getElementById('img_placeholder').classList.remove('hidden')">
+                            <span id="img_placeholder" class="text-slate-300 text-sm font-bold {% if article.image_url %}hidden{% endif %}">
+                                <ion-icon name="image-outline" class="text-3xl"></ion-icon>
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Description</label>
+                        <textarea name="description" rows="5" placeholder="Caractéristiques, garantie, état..."
+                            class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none resize-none italic text-slate-600 font-medium transition-all h-full">{{ article.description }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOUTONS -->
+            <div class="flex items-center gap-4 pt-4 border-t border-slate-100">
+                <button type="submit"
+                    class="flex-[2] py-4 bg-slate-900 hover:bg-emerald-500 text-white font-black rounded-2xl transition-all shadow-xl active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-sm">
+                    <ion-icon name="save-outline" class="text-xl"></ion-icon>
+                    Enregistrer les modifications
+                </button>
+                <a href="{% url 'detail.html' article.id %}"
+                    class="flex-1 py-4 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-2xl text-sm text-center transition-all">
+                    Annuler
+                </a>
+                <button type="button" onclick="openDeleteModal()"
+                    class="p-4 bg-red-50 hover:bg-red-500 text-red-500 hover:text-white rounded-2xl border border-red-100 transition-all" title="Supprimer">
+                    <ion-icon name="trash-outline" class="text-xl"></ion-icon>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL SUPPRESSION -->
+<div id="deleteModal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] p-10 max-w-sm w-full shadow-2xl text-center">
+            <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center text-3xl text-red-500 mx-auto mb-5">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+            </div>
+            <h2 class="text-xl font-black text-slate-900 mb-2">Supprimer ce produit ?</h2>
+            <p class="text-slate-400 text-sm mb-8"><span class="font-bold text-slate-700">{{ article.nom }}</span> sera définitivement effacé.</p>
+            <div class="flex flex-col gap-3">
+                <form method="POST" action="{% url 'delete' article.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-black uppercase text-xs tracking-widest transition-all">
+                        Supprimer
+                    </button>
+                </form>
+                <button onclick="closeDeleteModal()" class="w-full py-3 bg-slate-100 text-slate-600 rounded-xl font-black uppercase text-xs tracking-widest">Annuler</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function previewImage(url) {
+    const img = document.getElementById('img_preview');
+    const placeholder = document.getElementById('img_placeholder');
+    if (url) {
+        img.src = url;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+    } else {
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+    }
+}
+function openDeleteModal() { document.getElementById('deleteModal').classList.remove('hidden'); document.body.style.overflow='hidden'; }
+function closeDeleteModal() { document.getElementById('deleteModal').classList.add('hidden'); document.body.style.overflow='auto'; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDeleteModal(); });
+</script>
+{% endblock %}

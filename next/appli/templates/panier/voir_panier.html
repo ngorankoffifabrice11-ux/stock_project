@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Panier - StockProdCI{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto mt-10 mb-20 px-4">
+    
+    <!-- EN-TÊTE -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+            <h1 class="text-4xl font-black text-slate-900 italic uppercase tracking-tighter flex items-center gap-3">
+                <ion-icon name="cart" class="text-emerald-500 text-4xl"></ion-icon>
+                Panier de Sortie
+            </h1>
+            <p class="text-slate-500 font-medium mt-2 text-sm uppercase tracking-widest ml-1">Préparation de la validation de stock</p>
+        </div>
+
+        {% if items %}
+        <a href="{% url 'vider_panier' %}" onclick="return confirm('Voulez-vous vraiment vider tout le panier ?')" 
+           class="flex items-center gap-2 px-6 py-3 bg-red-50 text-red-600 rounded-2xl font-bold hover:bg-red-600 hover:text-white transition-all group">
+            <ion-icon name="trash-outline" class="text-xl group-hover:rotate-12 transition-transform"></ion-icon>
+            Vider le panier
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        
+        <!-- LISTE DES ARTICLES (Col 1 & 2) -->
+        <div class="lg:col-span-2 space-y-6">
+            {% for item in items %}
+            <div class="bg-white rounded-[2rem] p-6 shadow-xl shadow-slate-200/50 border border-slate-100 flex flex-col md:flex-row items-center gap-6 group hover:border-emerald-200 transition-all">
+                
+                <!-- Image Produit -->
+                <div class="w-24 h-24 bg-slate-50 rounded-2xl overflow-hidden flex-shrink-0 border border-slate-50">
+                    <img src="{{ item.produit.image_url }}" class="w-full h-full object-contain p-2" alt="{{ item.produit.nom }}">
+                </div>
+
+                <!-- Infos -->
+                <div class="flex-1 text-center md:text-left min-w-0">
+                    <h3 class="text-lg font-black text-slate-900 truncate">{{ item.produit.nom }}</h3>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-tighter italic">Réf: {{ item.produit.reference }}</p>
+                    <p class="text-emerald-600 font-black mt-1">{{ item.produit.prix_vente }} XOF <span class="text-[10px] text-slate-300 uppercase">Unité</span></p>
+                </div>
+
+                <!-- Sélecteur de Quantité -->
+                <div class="bg-slate-100 rounded-2xl p-1 flex items-center gap-1 border border-slate-200">
+                    <form action="{% url 'modifier_quantite' item.produit.id %}" method="POST">
+                        {% csrf_token %}
+                        <button name="action" value="moins" class="w-10 h-10 flex items-center justify-center bg-white rounded-xl text-slate-600 hover:text-red-500 shadow-sm active:scale-90 transition-all font-black">-</button>
+                    </form>
+                    
+                    <span class="w-12 text-center font-black text-slate-900 text-lg">{{ item.quantite }}</span>
+                    
+                    <form action="{% url 'modifier_quantite' item.produit.id %}" method="POST">
+                        {% csrf_token %}
+                        <button name="action" value="plus" class="w-10 h-10 flex items-center justify-center bg-white rounded-xl text-slate-600 hover:text-emerald-500 shadow-sm active:scale-90 transition-all font-black">+</button>
+                    </form>
+                </div>
+
+                <!-- Sous-total & Supprimer -->
+                <div class="text-right flex flex-col items-end gap-2">
+                    <span class="text-xl font-black text-slate-900 leading-none">{{ item.sous_total }} XOF</span>
+                    <a href="{% url 'supprimer_du_panier' item.produit.id %}" class="text-slate-300 hover:text-red-500 transition-colors">
+                        <ion-icon name="close-circle" class="text-2xl"></ion-icon>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <!-- État vide -->
+            <div class="bg-white rounded-[3rem] p-20 text-center border-4 border-dashed border-slate-100">
+                <div class="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-200 text-5xl italic">
+                    <ion-icon name="bag-outline"></ion-icon>
+                </div>
+                <h2 class="text-2xl font-black text-slate-300 uppercase tracking-tighter italic">Votre panier est vide</h2>
+                <a href="{% url 'produit' %}" class="mt-8 inline-block px-10 py-4 bg-emerald-500 text-slate-900 font-black rounded-2xl hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-100">
+                    Découvrir l'inventaire
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- RÉSUMÉ & VALIDATION (Col 3) -->
+        {% if items %}
+        <div class="space-y-6">
+            <div class="bg-slate-900 rounded-[2.5rem] p-10 text-white shadow-2xl shadow-slate-300 sticky top-24">
+                <h2 class="text-xs font-black text-emerald-400 uppercase tracking-[0.3em] mb-8">Récapitulatif</h2>
+                
+                <div class="space-y-4 border-b border-slate-800 pb-8 mb-8">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-400 font-bold">Articles</span>
+                        <span class="font-black">{{ items|length }}</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-400 font-bold">Taxe (TVA 18%)</span>
+                        <span class="font-black">Incluse</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-end mb-10">
+                    <span class="text-xs font-black text-slate-500 uppercase">Total Général</span>
+                    <span class="text-4xl font-black text-emerald-400 leading-none">{{ total }} <small class="text-sm">XOF</small></span>
+                </div>
+
+                <!-- Formulaire de validation -->
+                <form action="{% url 'valider_commande' %}" method="POST" class="space-y-4">
+                    {% csrf_token %}
+                    <div class="space-y-4 mb-6">
+                        <input type="text" name="client_nom" placeholder="Nom du Client" required
+                            class="w-full px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:border-emerald-500 outline-none transition-all text-sm font-bold">
+                        <input type="text" name="telephone" placeholder="Téléphone" required
+                            class="w-full px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:border-emerald-500 outline-none transition-all text-sm font-bold">
+                        <textarea name="adresse" placeholder="Adresse de livraison" required
+                            class="w-full px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:border-emerald-500 outline-none transition-all text-sm font-bold resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-5 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/20 active:scale-95 flex items-center justify-center gap-3 uppercase tracking-widest text-xs italic">
+                        <ion-icon name="checkmark-done-circle" class="text-2xl"></ion-icon>
+                        Confirmer la sortie
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page introuvable — StockProdCI</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>body { font-family: system-ui, sans-serif; }</style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center px-4">
+    <div class="text-center max-w-md">
+        <div class="inline-flex items-center justify-center w-24 h-24 bg-slate-900 rounded-3xl mb-8 shadow-2xl">
+            <span class="text-emerald-400 text-4xl font-black">404</span>
+        </div>
+        <h1 class="text-3xl font-black text-slate-900 mb-3 uppercase tracking-tight">Page introuvable</h1>
+        <p class="text-slate-400 font-medium mb-8 leading-relaxed">
+            La page que vous cherchez n'existe pas ou a été déplacée.
+        </p>
+        <div class="flex items-center justify-center gap-4">
+            <a href="/" class="px-6 py-3 bg-slate-900 hover:bg-emerald-500 text-white rounded-xl font-black text-sm uppercase tracking-widest transition-all">
+                ← Tableau de bord
+            </a>
+            <button onclick="history.back()" class="px-6 py-3 bg-white border border-slate-200 hover:border-slate-400 text-slate-600 rounded-xl font-black text-sm uppercase tracking-widest transition-all">
+                Retour
+            </button>
+        </div>
+        <p class="text-slate-300 text-xs font-bold uppercase tracking-widest mt-10">StockProdCI — Abidjan, Côte d'Ivoire</p>
+    </div>
+</body>
+</html>

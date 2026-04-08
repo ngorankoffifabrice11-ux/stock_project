@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Recherche — StockProdCI{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8 px-4">
+
+    <div class="mb-8">
+        <h1 class="text-3xl font-black text-slate-900 italic uppercase tracking-tighter">
+            Résultats de recherche
+        </h1>
+        {% if q %}
+        <p class="text-slate-500 mt-1 text-sm font-medium">
+            Pour la recherche : <span class="text-emerald-600 font-black">« {{ q }} »</span>
+        </p>
+        {% endif %}
+    </div>
+
+    {% if not q %}
+    <div class="flex flex-col items-center justify-center py-24 text-center">
+        <div class="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center text-4xl text-slate-300 mb-6">
+            <ion-icon name="search-outline"></ion-icon>
+        </div>
+        <p class="text-slate-400 font-bold text-lg">Entrez un terme de recherche</p>
+        <p class="text-slate-300 text-sm mt-1">Recherchez par nom de produit, référence, ou client</p>
+    </div>
+    {% else %}
+
+    <!-- PRODUITS -->
+    <div class="mb-10">
+        <h2 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+            <ion-icon name="cube-outline" class="text-emerald-500"></ion-icon>
+            Produits ({{ produits|length }} résultat{{ produits|length|pluralize }})
+        </h2>
+        {% if produits %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for p in produits %}
+            <a href="{% url 'detail.html' p.id %}"
+               class="bg-white rounded-2xl p-5 border border-slate-100 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-50 transition-all flex items-center gap-4 group">
+                <div class="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                    {% if p.image_url %}
+                    <img src="{{ p.image_url }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                    {% else %}
+                    <ion-icon name="cube-outline" class="text-2xl text-slate-300"></ion-icon>
+                    {% endif %}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-black text-slate-800 truncate group-hover:text-emerald-600 transition-colors">{{ p.nom }}</p>
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-widest">{{ p.reference }}</p>
+                    <div class="flex items-center gap-3 mt-1">
+                        <span class="text-sm font-black text-emerald-600">{{ p.prix_vente }} XOF</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full font-bold
+                            {% if p.en_rupture %}bg-red-50 text-red-500{% else %}bg-emerald-50 text-emerald-600{% endif %}">
+                            Stock: {{ p.quantite_stock }}
+                        </span>
+                    </div>
+                </div>
+                <ion-icon name="chevron-forward-outline" class="text-slate-300 group-hover:text-emerald-500 transition-colors flex-shrink-0"></ion-icon>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-2xl p-8 text-center border border-slate-100">
+            <p class="text-slate-400 font-bold">Aucun produit trouvé pour « {{ q }} »</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- COMMANDES -->
+    <div>
+        <h2 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+            <ion-icon name="receipt-outline" class="text-emerald-500"></ion-icon>
+            Commandes ({{ commandes|length }} résultat{{ commandes|length|pluralize }})
+        </h2>
+        {% if commandes %}
+        <div class="space-y-3">
+            {% for cmd in commandes %}
+            <a href="{% url 'detail_commande' cmd.id %}"
+               class="bg-white rounded-2xl p-5 border border-slate-100 hover:border-emerald-300 hover:shadow-lg transition-all flex items-center gap-4 group">
+                <div class="w-12 h-12 rounded-2xl bg-slate-900 flex items-center justify-center flex-shrink-0">
+                    <span class="text-emerald-400 text-xs font-black">#{{ cmd.id }}</span>
+                </div>
+                <div class="flex-1">
+                    <p class="font-black text-slate-800 group-hover:text-emerald-600 transition-colors">{{ cmd.client_nom }}</p>
+                    <p class="text-xs text-slate-400 font-bold">{{ cmd.telephone }} · {{ cmd.date_commande|date:"d/m/Y" }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-black text-slate-900">{{ cmd.total }} XOF</p>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-black uppercase
+                        {% if cmd.statut == 'livre' %}bg-emerald-50 text-emerald-600
+                        {% elif cmd.statut == 'annule' %}bg-red-50 text-red-600
+                        {% else %}bg-amber-50 text-amber-600{% endif %}">
+                        {{ cmd.get_statut_display }}
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-2xl p-8 text-center border border-slate-100">
+            <p class="text-slate-400 font-bold">Aucune commande trouvée pour « {{ q }} »</p>
+        </div>
+        {% endif %}
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}

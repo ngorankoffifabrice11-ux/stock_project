@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Ajouter un Produit{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto mt-10 mb-10 px-4">
+    <div class="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden animate-fade-in">
+        
+        <div class="bg-slate-900 p-8 text-white relative overflow-hidden">
+            <div class="relative z-10">
+                <h2 class="text-2xl font-black flex items-center gap-3 italic tracking-tight">
+                    <ion-icon name="add-circle" class="text-emerald-400 text-3xl"></ion-icon>
+                    NOUVEL ARTICLE
+                </h2>
+                <p class="text-slate-400 text-xs mt-1 uppercase tracking-widest font-bold opacity-80">Enregistrement et initialisation du stock</p>
+            </div>
+            <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full -mr-16 -mt-16 blur-3xl"></div>
+        </div>
+
+        <form action="" method="POST" class="p-8 space-y-8">
+            {% csrf_token %}
+
+            <div class="space-y-6">
+                <h3 class="text-[10px] font-black text-emerald-500 uppercase tracking-[0.3em] flex items-center gap-2">
+                    <span class="w-8 h-[2px] bg-emerald-500"></span> Informations Générales
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Nom du produit</label>
+                        <input type="text" name="nom" placeholder="Ex: MacBook Pro M3" required
+                            class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-slate-700">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Référence Unique</label>
+                        <input type="text" name="reference" placeholder="REF-2024-XYZ" required
+                            class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-mono text-emerald-600 font-bold">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Prix Achat (XOF)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">XOF</span>
+                        <input type="number" step="0.01" name="prix_achat" placeholder="0.00" required
+                            class="w-full pl-10 pr-4 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-slate-900 outline-none transition-all font-bold">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Prix Vente (XOF)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 font-bold">XOF</span>
+                        <input type="number" step="0.01" name="prix_vente" placeholder="0.00" required
+                            class="w-full pl-10 pr-4 py-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 focus:border-emerald-500 outline-none text-emerald-700 font-black">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-orange-400 uppercase tracking-widest ml-1">Seuil d'Alerte</label>
+                    <input type="number" name="seuil_alerte" placeholder="5" value="5"
+                        class="w-full px-4 py-4 rounded-2xl bg-orange-50 border border-orange-100 focus:border-orange-500 outline-none text-orange-600 font-black text-center">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-slate-50/50 rounded-[2.5rem] border border-slate-100">
+                
+                <div class="space-y-4">
+                    <label class="text-[10px] font-black text-slate-700 uppercase tracking-widest flex items-center gap-2">
+                        <ion-icon name="apps" class="text-emerald-500 text-lg"></ion-icon> Catégorie
+                    </label>
+                    <select name="categorie" class="w-full px-5 py-4 rounded-xl bg-white border border-slate-200 outline-none focus:ring-2 focus:ring-slate-200 transition-all font-medium text-slate-600">
+                        <option value="">-- Choisir existante --</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.nom }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-emerald-400 group-focus-within:text-emerald-600">
+                            <ion-icon name="add-outline"></ion-icon>
+                        </div>
+                        <input type="text" name="nouvelle_categorie" placeholder="Ou nouvelle catégorie..."
+                            class="w-full pl-10 pr-4 py-3 text-xs rounded-xl border border-dashed border-emerald-300 bg-white outline-none focus:border-emerald-500 italic transition-all shadow-sm">
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <label class="text-[10px] font-black text-slate-700 uppercase tracking-widest flex items-center gap-2">
+                        <ion-icon name="business" class="text-emerald-500 text-lg"></ion-icon> Fournisseur
+                    </label>
+                    <select name="fournisseur" class="w-full px-5 py-4 rounded-xl bg-white border border-slate-200 outline-none focus:ring-2 focus:ring-slate-200 transition-all font-medium text-slate-600">
+                        <option value="">-- Choisir existant --</option>
+                        {% for f in fournisseurs %}
+                            <option value="{{ f.id }}">{{ f.nom }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-emerald-400 group-focus-within:text-emerald-600">
+                            <ion-icon name="add-outline"></ion-icon>
+                        </div>
+                        <input type="text" name="nouveau_fournisseur" placeholder="Ou nouveau fournisseur..."
+                            class="w-full pl-10 pr-4 py-3 text-xs rounded-xl border border-dashed border-emerald-300 bg-white outline-none focus:border-emerald-500 italic transition-all shadow-sm">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Stock Initial</label>
+                        <span class="text-[9px] bg-slate-900 text-white px-2 py-1 rounded-md font-bold animate-pulse">CRÉERA UN MOUVEMENT</span>
+                    </div>
+                    <div class="relative">
+                        <input type="number" name="quantite_stock" value="0" min="0"
+                            class="w-full px-4 py-5 rounded-[1.5rem] bg-slate-900 text-white border-none outline-none font-black text-center text-3xl shadow-2xl focus:ring-4 focus:ring-emerald-500/20 transition-all">
+                        <div class="absolute bottom-2 left-0 right-0 text-center text-[9px] text-slate-500 font-bold uppercase tracking-tighter">Unités disponibles</div>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Lien de l'image (URL)</label>
+                    <div class="relative">
+                        <input type="text" name="image_url" placeholder="https://images.unsplash.com/..."
+                            class="w-full pl-12 pr-4 py-5 rounded-[1.5rem] bg-slate-50 border border-slate-200 outline-none focus:border-slate-400 transition-all text-sm font-medium">
+                        <div class="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-slate-300">
+                            <ion-icon name="image-outline"></ion-icon>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Description du produit</label>
+                <textarea name="description" rows="3" placeholder="Caractéristiques, garantie, état..."
+                    class="w-full px-6 py-4 rounded-[1.5rem] bg-slate-50 border border-slate-200 outline-none focus:border-slate-400 resize-none transition-all italic text-slate-600"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 pt-8 border-t border-slate-100">
+                <button type="submit" class="w-full sm:flex-1 py-5 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-black rounded-[1.5rem] transition-all shadow-xl shadow-emerald-500/20 active:scale-95 flex items-center justify-center gap-3 uppercase tracking-[0.2em] text-xs group">
+                    <ion-icon name="save" class="text-xl group-hover:scale-125 transition-transform"></ion-icon>
+                    Confirmer & Enregistrer
+                </button>
+                <a href="{% url 'produit' %}" class="w-full sm:w-auto px-12 py-5 bg-slate-100 hover:bg-red-50 hover:text-red-500 text-slate-400 font-black rounded-[1.5rem] transition-all uppercase tracking-[0.2em] text-xs text-center">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+</style>
+{% endblock %}

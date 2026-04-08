@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Catégories — StockProdCI{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8 px-4">
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <h1 class="text-4xl font-black text-slate-900 italic uppercase tracking-tighter">Catégories</h1>
+            <p class="text-slate-400 text-sm font-medium mt-1">{{ categories|length }} catégorie{{ categories|length|pluralize }}</p>
+        </div>
+        <a href="{% url 'creer_categorie' %}" class="flex items-center gap-2 px-5 py-3 bg-slate-900 hover:bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-md">
+            <ion-icon name="add-circle-outline"></ion-icon> Nouvelle catégorie
+        </a>
+    </div>
+
+    <div class="bg-white rounded-[2rem] border border-slate-100 shadow-xl overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-100">
+                <tr>
+                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Catégorie</th>
+                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Description</th>
+                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Produits</th>
+                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50">
+                {% for cat in categories %}
+                <tr class="hover:bg-slate-50/80 transition-colors group">
+                    <td class="px-6 py-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 bg-indigo-50 text-indigo-500 rounded-xl flex items-center justify-center">
+                                <ion-icon name="apps-outline"></ion-icon>
+                            </div>
+                            <span class="font-black text-slate-800">{{ cat.nom }}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-5 text-sm text-slate-400 italic font-medium">
+                        {{ cat.description|default:"—"|truncatechars:50 }}
+                    </td>
+                    <td class="px-6 py-5 text-center">
+                        <span class="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-xl text-xs font-black">{{ cat.nb_produits }}</span>
+                    </td>
+                    <td class="px-6 py-5 text-right">
+                        <div class="flex justify-end gap-2">
+                            <a href="{% url 'modifier_categorie' cat.id %}"
+                               class="p-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-500 rounded-xl border border-slate-100 transition-all">
+                                <ion-icon name="create-outline" class="text-base"></ion-icon>
+                            </a>
+                            <form method="POST" action="{% url 'supprimer_categorie' cat.id %}"
+                                  onsubmit="return confirm('Supprimer « {{ cat.nom }} » ? ({{ cat.nb_produits }} produit{{ cat.nb_produits|pluralize }} affecté{{ cat.nb_produits|pluralize }})')">
+                                {% csrf_token %}
+                                <button type="submit" class="p-2 bg-red-50 hover:bg-red-500 text-red-400 hover:text-white rounded-xl border border-red-100 transition-all">
+                                    <ion-icon name="trash-outline" class="text-base"></ion-icon>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="py-20 text-center">
+                        <ion-icon name="apps-outline" class="text-5xl text-slate-200 mb-4 block mx-auto"></ion-icon>
+                        <p class="text-slate-400 font-black uppercase tracking-widest text-sm mb-4">Aucune catégorie</p>
+                        <a href="{% url 'creer_categorie' %}" class="inline-flex items-center gap-2 px-5 py-3 bg-slate-900 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-emerald-500 transition-all">
+                            <ion-icon name="add-circle-outline"></ion-icon> Ajouter
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

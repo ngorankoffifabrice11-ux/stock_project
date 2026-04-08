@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-10 px-4 print:p-0 print:m-0">
+
+    <!-- TOPBAR ACTIONS -->
+    <div class="no-print flex justify-between items-center mb-8">
+        <a href="{% url 'liste_commandes' %}" class="inline-flex items-center gap-2 text-slate-400 hover:text-slate-900 font-black uppercase tracking-widest text-[10px] transition-all">
+            <ion-icon name="arrow-back" class="text-lg"></ion-icon> Retour à la liste
+        </a>
+        <div class="flex items-center gap-3">
+            <span class="px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.15em] shadow-sm
+                {% if commande.statut == 'annule' %}bg-red-50 text-red-600 border border-red-100
+                {% elif commande.statut == 'livre' %}bg-emerald-50 text-emerald-600 border border-emerald-100
+                {% elif commande.statut == 'paye' %}bg-blue-50 text-blue-600 border border-blue-100
+                {% else %}bg-amber-50 text-amber-600 border border-amber-100{% endif %}">
+                {{ commande.get_statut_display }}
+            </span>
+        </div>
+    </div>
+
+    <!-- FACTURE PRINCIPALE -->
+    <div class="relative bg-white rounded-[3rem] shadow-2xl shadow-slate-200/50 border border-slate-50 overflow-hidden print:border-none print:shadow-none print:rounded-none">
+
+        {% if commande.statut == 'annule' %}
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-50 overflow-hidden">
+            <div class="border-[12px] border-red-500/20 px-16 py-8 rounded-full -rotate-[25deg] transform scale-125">
+                <h1 class="text-[10rem] font-black text-red-500/10 uppercase tracking-[0.3em] leading-none select-none">ANNULÉE</h1>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- EN-TÊTE FACTURE -->
+        <div class="bg-slate-900 p-10 text-white flex justify-between items-start print:bg-slate-900">
+            <div>
+                <h1 class="text-3xl font-black uppercase italic tracking-tighter">Facture #{{ commande.id }}</h1>
+                <p class="text-slate-400 font-bold text-[10px] uppercase tracking-[0.3em] mt-1 italic">
+                    Émise le {{ commande.date_commande|date:"d/m/Y à H:i" }}
+                </p>
+            </div>
+            <!-- QR CODE sur la facture -->
+            <div class="flex flex-col items-center gap-2">
+                <div class="bg-white p-2 rounded-xl">
+                    <img src="{{ qr_url }}" alt="QR Commande" class="w-20 h-20">
+                </div>
+                <span class="text-[8px] text-slate-500 font-bold uppercase tracking-widest">QR Commande</span>
+            </div>
+        </div>
+
+        <div class="p-10">
+            <!-- INFOS CLIENT -->
+            <div class="grid grid-cols-2 gap-10 mb-12">
+                <div class="border-l-4 border-emerald-500 pl-6">
+                    <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 italic">Destinataire</h4>
+                    <p class="text-2xl font-black text-slate-900 uppercase leading-none">{{ commande.client_nom }}</p>
+                    <p class="text-slate-600 font-bold mt-3 tracking-wide flex items-center gap-2">
+                        <ion-icon name="call-outline" class="text-emerald-500"></ion-icon>
+                        {{ commande.telephone|default:"—" }}
+                    </p>
+                </div>
+                <div class="text-right">
+                    <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 italic text-emerald-600">Destination</h4>
+                    <p class="text-slate-700 italic leading-relaxed text-sm">
+                        <ion-icon name="location-outline" class="mr-1"></ion-icon>
+                        {{ commande.adresse|default:"Non renseignée" }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- TABLEAU ARTICLES -->
+            <div class="border-t border-slate-100 pt-10">
+                <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6 italic">Inventaire des articles</h4>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200">
+                            <th class="py-4 px-2">Produit</th>
+                            <th class="py-4 px-2 text-center">Qté</th>
+                            <th class="py-4 px-2 text-right">Prix Unit.</th>
+                            <th class="py-4 px-2 text-right">Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for ligne in lignes %}
+                        <tr class="text-sm">
+                            <td class="py-5 px-2">
+                                <p class="font-black text-slate-800 uppercase tracking-tight">{{ ligne.produit.nom }}</p>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Réf : {{ ligne.produit.reference|default:"—" }}</p>
+                            </td>
+                            <td class="py-5 px-2 text-center font-black text-slate-900 text-lg">{{ ligne.quantite }}</td>
+                            <td class="py-5 px-2 text-right font-bold text-slate-500 italic">{{ ligne.prix_unitaire }} XOF</td>
+                            <td class="py-5 px-2 text-right font-black text-slate-900">{{ ligne.total_ligne }} XOF</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TOTAL + ACTIONS -->
+            <div class="mt-12 pt-8 border-t-2 border-dashed border-slate-100 flex justify-between items-end">
+                <div class="no-print flex flex-col gap-3">
+                    <button onclick="window.print()" class="flex items-center gap-3 px-6 py-3 bg-slate-200 text-slate-700 rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-slate-300 transition-all">
+                        <ion-icon name="print-outline" class="text-xl"></ion-icon> Imprimer
+                    </button>
+                    <a href="{% url 'export_commande_pdf' commande.id %}" class="flex items-center gap-3 px-6 py-3 bg-slate-900 text-white rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-emerald-500 transition-all shadow-xl shadow-slate-200">
+                        <ion-icon name="download-outline" class="text-xl"></ion-icon> Télécharger PDF
+                    </a>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Montant Net à Payer</p>
+                    <p class="text-6xl font-black text-slate-900 tracking-tighter">
+                        {{ commande.total }}<span class="text-2xl text-emerald-500 ml-1 font-bold italic">XOF</span>
+                    </p>
+                    <p class="text-[9px] text-slate-400 font-bold uppercase mt-3 tracking-widest italic">Facturation hors taxes</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hidden print:block p-10 pt-0 text-[9px] text-slate-400 font-bold uppercase text-center tracking-[0.5em] italic">
+            Document généré par StockProdCI — Abidjan, Côte d'Ivoire
+        </div>
+    </div>
+
+    <!-- ACTIONS GESTIONNAIRE -->
+    <div class="no-print mt-8 flex flex-col md:flex-row gap-4 items-center justify-between bg-slate-50 p-8 rounded-[2rem] border border-slate-100 border-dashed">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-2xl text-slate-400 shadow-sm border border-slate-100">
+                <ion-icon name="shield-checkmark-outline"></ion-icon>
+            </div>
+            <div>
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Contrôle de commande</p>
+                <p class="text-sm font-bold text-slate-800 italic">Actions de gestionnaire</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            {% if commande.statut != 'annule' and commande.statut != 'livre' %}
+            <a href="{% url 'valider_livraison' commande.id %}"
+               class="flex items-center gap-2 px-5 py-3 bg-emerald-50 text-emerald-600 rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-emerald-600 hover:text-white transition-all">
+                <ion-icon name="checkmark-circle-outline" class="text-lg"></ion-icon> Confirmer livraison
+            </a>
+            <form method="POST" action="{% url 'annuler_commande' commande.id %}" onsubmit="return confirm('Annuler cette commande ?')">
+                {% csrf_token %}
+                <button type="submit" class="flex items-center gap-2 px-5 py-3 bg-red-50 text-red-600 rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-red-600 hover:text-white transition-all">
+                    <ion-icon name="close-circle-outline" class="text-lg"></ion-icon> Annuler
+                </button>
+            </form>
+            {% else %}
+            <p class="text-xs font-bold text-slate-400 italic">Aucune action disponible — statut final</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
